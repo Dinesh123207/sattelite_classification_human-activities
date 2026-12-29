@@ -1,16 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Segmentation App</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satellite Classification & Change Detection</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1220; color: #e2e8f0; margin: 0; padding: 2rem; }
+    .wrap { max-width: 900px; margin: 0 auto; display: grid; gap: 1.5rem; }
+    .card { background: #111b2e; border: 1px solid #1e293b; border-radius: 12px; padding: 1.5rem; }
+    h1 { margin: 0 0 0.25rem; font-size: 1.6rem; color: #f8fafc; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.15rem; color: #38bdf8; }
+    p { margin: 0; color: #94a3b8; font-size: 0.9rem; }
+    form { display: grid; gap: 0.75rem; margin-top: 1rem; }
+    input[type="file"] { color: #cbd5e1; }
+    button { width: fit-content; background: #0284c7; color: #fff; border: 0; border-radius: 8px; padding: 0.6rem 1.1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    img { max-width: 100%; border-radius: 8px; margin-top: 1rem; border: 1px solid #334155; }
+    pre { background: #070d18; padding: 0.75rem; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; color: #a7f3d0; }
+  </style>
 </head>
 <body>
-    <h1>Welcome to the Image Segmentation App!</h1>
-    <form action="/predict" method="post" enctype="multipart/form-data">
-        <label for="image">Upload Image:</label>
-        <input type="file" name="image" id="image" required>
-        <button type="submit">Submit</button>
-    </form>
+  <main class="wrap">
+    <header>
+      <h1>Satellite Classification &amp; Change Detection</h1>
+      <p>Run YOLO segmentation or generate a JET change-detection heatmap between two satellite captures.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Human Activity Segmentation (<code>/predict</code>)</h2>
+      <form id="predictForm">
+        <input type="file" name="image" accept="image/*" required />
+        <button type="submit">Run Segmentation</button>
+      </form>
+      <div id="predictOut"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Before / After Change Heatmap (<code>/generate_heatmap</code>)</h2>
+      <form id="heatmapForm">
+        <label>Image 1 (Before): <input type="file" name="image1" accept="image/*" required /></label>
+        <label>Image 2 (After): <input type="file" name="image2" accept="image/*" required /></label>
+        <button type="submit">Generate Heatmap</button>
+      </form>
+      <div id="heatmapOut"></div>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('predictForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = document.getElementById('predictOut');
+      out.textContent = 'Running inference...';
+      const resp = await fetch('/predict', { method: 'POST', body: new FormData(e.target) });
+      const data = await resp.json();
+      if (!resp.ok) { const pre = document.createElement('pre'); pre.textContent = data.error || 'Error'; out.replaceChildren(pre); return; }
+      const img = document.createElement('img'); img.src = `data:image/jpeg;base64,${data.image}`; img.alt = 'Segmentation result';
+      const pre = document.createElement('pre'); pre.textContent = `Detections: ${data.detections} | Time: ${data.elapsedSec}s`;
+      out.replaceChildren(img, pre);
+    });
+
+    document.getElementById('heatmapForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = document.getElementById('heatmapOut');
+      out.textContent = 'Generating heatmap...';
+      const resp = await fetch('/generate_heatmap', { method: 'POST', body: new FormData(e.target) });
+      const data = await resp.json();
+      if (!resp.ok) { const pre = document.createElement('pre'); pre.textContent = data.error || 'Error'; out.replaceChildren(pre); return; }
+      const img = document.createElement('img'); img.src = `data:image/png;base64,${data.heatmap}`; img.alt = 'Change heatmap';
+      const pre = document.createElement('pre'); pre.textContent = `Size: ${data.width}x${data.height} (${data.mode})`;
+      out.replaceChildren(img, pre);
+    });
+  </script>
 </body>
 </html>
