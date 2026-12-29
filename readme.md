@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/readme-hero.svg" width="100%" alt="sattelite_classification_human-activities — Project Banner" />
+</p>
+
 # Satellite Classification — Human Activities
 
 ## Detailed Summary
