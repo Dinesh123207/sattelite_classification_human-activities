@@ -1,0 +1,28 @@
+name: Satellite Classification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install lean test dependencies
+        run: pip install --no-cache-dir flask flask-cors opencv-python-headless numpy pytest
+      - name: Byte-compile Python modules
+        run: |
+          python -m py_compile project_root/app.py \
+            project_root/changeSegmentation/constant/application.py \
+            project_root/changeSegmentation/utils/main_utils.py \
+            project_root/changeSegmentation/pipeline/training_pipeline.py
+      - name: Validate vercel.json
+        run: python -c "import json; json.load(open('vercel.json'))"
+      - name: Run pytest unit tests
+        run: pytest project_root/tests/ -v
