@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime / outputs
+project_root/runs/
+project_root/data/
+*.log
+
+# Secrets
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
