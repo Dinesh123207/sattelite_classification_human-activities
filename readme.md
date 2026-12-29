@@ -1,7 +1,33 @@
 # Satellite Classification — Human Activities
 
-Python machine-learning project for satellite image classification of human activities, configured for Vercel deployment (`vercel.json`).
+## Detailed Summary
 
-## Structure
-- `project_root/` — source code and model assets
-- `vercel.json` — deployment configuration
+Python machine-learning and computer-vision web application (`project_root/app.py`, `changeSegmentation/`) for classifying human activities and segmentation changes from satellite imagery, packaged with a `dockerfile` and Vercel deployment configuration (`vercel.json`).
+
+## Architecture / Flow Diagram
+
+```mermaid
+flowchart LR
+  IMG["Satellite Imagery Input"] --> APP["Python App (project_root/app.py)"]
+  APP --> SEG["changeSegmentation/ & Model Runs (runs/)"]
+  SEG --> UI["Static Web Output (static/)"]
+  APP --> DEP["Vercel (vercel.json) / Docker (dockerfile)"]
+```
+
+## Process Flow
+
+```mermaid
+flowchart TD
+  A["1. Load satellite image into project_root/app.py"] --> B["2. Preprocess & execute segmentation / classification pipeline"]
+  B --> C["3. Write outputs under runs/ or serve via static/"]
+  C --> D["4. Deploy via Docker or Vercel config"]
+```
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Backend & ML** | Python (`project_root/app.py`, `requirements.txt`) |
+| **Vision Module** | `changeSegmentation/` |
+| **Frontend** | HTML / static assets |
+| **Deployment** | Docker (`dockerfile`), Vercel (`vercel.json`) |
